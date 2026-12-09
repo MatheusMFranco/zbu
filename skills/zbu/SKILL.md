@@ -36,7 +36,7 @@ Crie uma pasta de trabalho (`constela-work/<id>/`) e escreva tudo em arquivos, n
 
 ### 1. Texto
 
-- **PDF:** use a ferramenta de PDF disponível (a skill de PDF, `pdftotext -layout`, ou `pypdf` em Python). Se o PDF for escaneado e sair vazio, faça OCR.
+- **PDF:** use o que o seu ambiente oferecer: uma ferramenta ou skill de PDF, `pdftotext -layout` ou `pypdf` em Python. Se o PDF for escaneado e o texto sair vazio, faça OCR (`ocrmypdf`, Tesseract ou o OCR do sistema operacional).
 - **.docx e .epub:** converta para texto.
 - **Texto colado:** salve como está.
 

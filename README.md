@@ -1,6 +1,8 @@
 # zbu
 
-Uma skill do Claude que lê uma história (livro, roteiro, PDF ou texto) e devolve um arquivo **`.zbu`**: um JSON com os personagens, os grupos a que eles pertencem, as relações entre eles, os lugares, os capítulos e as cenas.
+Uma skill de IA que lê uma história (livro, roteiro, PDF ou texto) e devolve um arquivo **`.zbu`**: um JSON com os personagens, os grupos a que eles pertencem, as relações entre eles, os lugares, os capítulos e as cenas.
+
+A skill segue o padrão aberto [Agent Skills](https://agentskills.io): uma pasta com um `SKILL.md`, scripts e referências. Funciona no Claude, no Codex, no Gemini CLI e em qualquer agente que leia esse padrão.
 
 O `.zbu` segue o **Constela Story Format**, um formato aberto. Qualquer programa que lê JSON abre o arquivo: um site, Unity, Godot, Unreal, um app iOS ou Android.
 
@@ -33,11 +35,20 @@ O arquivo final traz:
 
 ## Instalar
 
-A skill está em [`skills/zbu/`](skills/zbu/). Os scripts precisam de Node.js 18 ou mais novo.
+A skill é a pasta [`skills/zbu/`](skills/zbu/). Copie a pasta inteira, não só o `SKILL.md`, porque os scripts e as referências ficam ao lado dele. Os scripts precisam de Node.js 18 ou mais novo.
 
-- **Claude Code, em todos os projetos:** copie a pasta para `~/.claude/skills/zbu/`.
-- **Claude Code, num projeto só:** copie a pasta para `.claude/skills/zbu/` dentro do projeto.
+| Onde | Para você, em todos os projetos | Só num projeto |
+|---|---|---|
+| Claude Code | `~/.claude/skills/zbu/` | `.claude/skills/zbu/` |
+| Codex | `~/.agents/skills/zbu/` (versões antigas: `~/.codex/skills/zbu/`) | `.agents/skills/zbu/` |
+| Gemini CLI | `~/.gemini/skills/zbu/` ou `~/.agents/skills/zbu/` | `.gemini/skills/zbu/` ou `.agents/skills/zbu/` |
+| Outros agentes com Agent Skills | `~/.agents/skills/zbu/` | `.agents/skills/zbu/` |
+
+Reinicie o agente depois de copiar.
+
 - **claude.ai ou app do Claude:** compacte a pasta `zbu` em `.zip` e envie em Configurações → Capacidades → Skills.
+- **Gemini CLI, pelo terminal:** `gemini skills install <pasta ou zip>` instala a partir de uma pasta local ou de um arquivo compactado.
+- **IAs sem suporte a skills** (ChatGPT, Gemini ou outro chat): anexe o `SKILL.md`, o `reference/SPEC.md` e o `reference/constela.schema.json` e peça para seguir o `SKILL.md`. Sem um ambiente que rode código, a IA não executa os scripts. Valide o resultado depois, na sua máquina, com `validate.mjs`.
 
 Depois é só pedir, por exemplo: *"Extraia o zbu deste livro"*, anexando o PDF.
 
