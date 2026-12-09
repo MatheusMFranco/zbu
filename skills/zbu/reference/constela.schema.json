@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://constela.dev/schema/1.0/constela.schema.json",
+  "title": "Constela Story Format 1.0",
+  "description": "Um arquivo de história: personagens, grupos (constelações), lugares, relações, capítulos, cenas mestras e diálogos ramificados. Só arrays de objetos e tipos simples, para que qualquer motor (JavaScript, Unity, Godot, Unreal, iOS, Android) leia sem mapas de chave dinâmica. O único objeto livre é 'ext'.",
+  "type": "object",
+  "required": ["format", "version", "meta", "characters"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "constela" },
+    "version": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "meta": { "$ref": "#/$defs/meta" },
+    "world": { "$ref": "#/$defs/world" },
+    "groups": { "type": "array", "items": { "$ref": "#/$defs/group" } },
+    "places": { "type": "array", "items": { "$ref": "#/$defs/place" } },
+    "characters": { "type": "array", "items": { "$ref": "#/$defs/character" } },
+    "relations": { "type": "array", "items": { "$ref": "#/$defs/relation" } },
+    "chapters": { "type": "array", "items": { "$ref": "#/$defs/chapter" } },
+    "scenes": { "type": "array", "items": { "$ref": "#/$defs/scene" } },
+    "dialogues": { "type": "array", "items": { "$ref": "#/$defs/dialogue" } },
+    "ext": { "$ref": "#/$defs/ext" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_\\-]*$", "description": "Minúsculas, números, _ e -. Estável entre versões e idiomas." },
+    "ids": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+    "text": { "type": "string" },
+    "ext": { "type": "object", "description": "Dados próprios de um motor ou projeto, sempre sob um nome: { \"betaville\": {...}, \"unity\": {...} }. Quem não conhece o nome ignora." },
+    "evidence": {
+      "type": "object",
+      "description": "De onde a informação saiu (capítulo, página ou trecho curto, nunca mais de 15 palavras de uma obra protegida).",
+      "additionalProperties": false,
+      "properties": { "chapter": { "$ref": "#/$defs/id" }, "page": { "type": "integer" }, "note": { "type": "string" } }
+    },
+    "meta": {
+      "type": "object",
+      "required": ["id", "title", "language"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string" },
+        "language": { "type": "string", "description": "BCP 47 do texto principal: pt, pt-BR, en, ja..." },
+        "languages": { "type": "array", "items": { "type": "string" }, "description": "Idiomas que aparecem nos diálogos." },
+        "summary": { "type": "string" },
+        "authors": { "type": "array", "items": { "type": "string" } },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["original", "book", "screenplay", "game", "comic", "film", "series", "other"] },
+            "title": { "type": "string" },
+            "author": { "type": "string" },
+            "year": { "type": "integer" },
+            "note": { "type": "string" }
+          }
+        },
+        "createdWith": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "rights": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "region": { "type": "string" },
+        "summary": { "type": "string" },
+        "era": { "type": "string" },
+        "rules": { "type": "array", "items": { "type": "string" }, "description": "Regras do mundo (magia, tecnologia, sociedade), uma por frase." }
+      }
+    },
+    "group": {
+      "type": "object",
+      "description": "Uma constelação: família, casa, facção, bairro, equipe. Um personagem pode estar em vários.",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "kind": { "enum": ["family", "house", "faction", "neighborhood", "team", "school", "institution", "species", "other"] },
+        "parent": { "$ref": "#/$defs/id" },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "description": { "type": "string" },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    },
+    "place": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "kind": { "enum": ["city", "district", "building", "room", "outdoor", "vehicle", "region", "other"] },
+        "parent": { "$ref": "#/$defs/id" },
+        "group": { "$ref": "#/$defs/id" },
+        "description": { "type": "string" },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "description": "Como o personagem está num capítulo.",
+      "required": ["chapter", "importance"],
+      "additionalProperties": false,
+      "properties": {
+        "chapter": { "$ref": "#/$defs/id" },
+        "importance": { "enum": ["central", "major", "supporting", "background", "absent"] },
+        "note": { "type": "string" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "chapter": { "$ref": "#/$defs/id" },
+        "year": { "type": "integer" },
+        "text": { "type": "string" },
+        "changes": {
+          "type": "array",
+          "description": "Campos da ficha que mudam a partir daqui.",
+          "items": {
+            "type": "object", "required": ["field"], "additionalProperties": false,
+            "properties": { "field": { "type": "string" }, "value": { "type": ["string", "number", "boolean", "null"] } }
+          }
+        }
+      }
+    },
+    "character": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "kind": { "enum": ["person", "creature", "ghost", "spirit", "animal", "machine", "entity", "collective"] },
+        "role": { "enum": ["protagonist", "deuteragonist", "antagonist", "supporting", "minor", "mentioned"] },
+        "status": { "enum": ["alive", "dead", "undead", "missing", "unknown"] },
+        "gender": { "type": "string", "description": "Livre: female, male, nonbinary, unknown, ou o termo da obra." },
+        "pronouns": { "type": "string" },
+        "born": { "type": "integer" },
+        "died": { "type": "integer" },
+        "age": { "type": "integer", "description": "Idade no começo da história, quando não há ano." },
+        "causeOfDeath": { "type": "string" },
+        "groups": { "$ref": "#/$defs/ids" },
+        "home": { "$ref": "#/$defs/id", "description": "Id de um lugar." },
+        "occupation": { "type": "string" },
+        "summary": { "type": "string", "description": "Uma frase." },
+        "bio": { "type": "string" },
+        "appearance": { "type": "string" },
+        "personality": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "traits": { "type": "array", "items": { "type": "string" } },
+            "values": { "type": "array", "items": { "type": "string" } },
+            "fears": { "type": "array", "items": { "type": "string" } },
+            "want": { "type": "string", "description": "O que persegue." },
+            "need": { "type": "string", "description": "O que precisa e não sabe." },
+            "flaw": { "type": "string" },
+            "archetype": { "type": "string" },
+            "alignment": { "type": "string" },
+            "temperament": { "type": "string" }
+          }
+        },
+        "likes": { "type": "array", "items": { "type": "string" } },
+        "dislikes": { "type": "array", "items": { "type": "string" } },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["name"], "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "level": { "type": "integer", "minimum": 0, "maximum": 5 }, "note": { "type": "string" } }
+          }
+        },
+        "items": { "type": "array", "items": { "type": "string" } },
+        "stages": { "type": "array", "items": { "$ref": "#/$defs/stage" } },
+        "timeline": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+        "playable": { "type": "boolean" },
+        "romanceable": { "type": "boolean" },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "description": "Uma linha de constelação. 'weight' vai de -100 (ódio) a 100 (amor). Parentesco usa type 'kin' e um subtype.",
+      "required": ["from", "to", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "from": { "$ref": "#/$defs/id" },
+        "to": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["kin", "romance", "friend", "ally", "mentor", "work", "rival", "enemy", "opinion", "other"] },
+        "subtype": { "type": "string", "description": "kin: parent, child, sibling, spouse, grandparent, grandchild, cousin, uncle, nephew, guardian, ward, in-law. Outros: livre (crush, ex, boss, teacher...)." },
+        "directed": { "type": "boolean", "description": "true: só 'from' sente isto por 'to'. false: é mútuo." },
+        "weight": { "type": "integer", "minimum": -100, "maximum": 100 },
+        "axes": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "affinity": { "type": "integer", "minimum": -100, "maximum": 100 },
+            "trust": { "type": "integer", "minimum": -100, "maximum": 100 },
+            "respect": { "type": "integer", "minimum": -100, "maximum": 100 },
+            "romance": { "type": "integer", "minimum": -100, "maximum": 100 },
+            "resentment": { "type": "integer", "minimum": -100, "maximum": 100 }
+          }
+        },
+        "since": { "$ref": "#/$defs/id", "description": "Capítulo em que começa." },
+        "until": { "$ref": "#/$defs/id", "description": "Capítulo em que termina." },
+        "note": { "type": "string" },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    },
+    "chapter": {
+      "type": "object",
+      "required": ["id", "n", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "n": { "type": "integer" },
+        "title": { "type": "string" },
+        "year": { "type": "integer" },
+        "summary": { "type": "string" },
+        "logline": { "type": "string" },
+        "places": { "$ref": "#/$defs/ids" },
+        "focus": { "$ref": "#/$defs/ids", "description": "Personagens no centro do capítulo." },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "description": "Cena mestra: o que acontece, com quem, onde, e o que cada um faz.",
+      "required": ["id", "chapter", "order", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "chapter": { "$ref": "#/$defs/id" },
+        "order": { "type": "integer", "description": "Ordem dentro do capítulo, de 1 em diante." },
+        "day": { "type": "integer" },
+        "time": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "heading": { "type": "string", "description": "Cabeçalho de roteiro: INT. SALA DE VISITAS - NOITE." },
+        "place": { "$ref": "#/$defs/id" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "outcome": { "type": "string" },
+        "present": { "$ref": "#/$defs/ids" },
+        "mentioned": { "$ref": "#/$defs/ids" },
+        "beats": {
+          "type": "array",
+          "description": "O que cada personagem faz na cena.",
+          "items": {
+            "type": "object", "required": ["character", "text"], "additionalProperties": false,
+            "properties": { "character": { "$ref": "#/$defs/id" }, "text": { "type": "string" } }
+          }
+        },
+        "effects": {
+          "type": "array",
+          "description": "Mudanças nas relações causadas pela cena.",
+          "items": {
+            "type": "object", "required": ["from", "to", "delta"], "additionalProperties": false,
+            "properties": { "from": { "$ref": "#/$defs/id" }, "to": { "$ref": "#/$defs/id" }, "delta": { "type": "integer" }, "type": { "type": "string" } }
+          }
+        },
+        "flags": { "type": "array", "items": { "type": "string" } },
+        "interactive": { "type": "boolean" },
+        "status": { "enum": ["canon", "optional", "branch", "deleted"] },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    },
+    "dialogue": {
+      "type": "object",
+      "description": "Conversa ramificada, num idioma. Começa em 'start'; cada nó fala e oferece escolhas; cada escolha leva a respostas conforme o resultado.",
+      "required": ["id", "lang", "start", "nodes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "lang": { "type": "string" },
+        "chapter": { "$ref": "#/$defs/id" },
+        "scene": { "$ref": "#/$defs/id" },
+        "day": { "type": "integer" },
+        "player": { "$ref": "#/$defs/id" },
+        "partner": { "$ref": "#/$defs/id" },
+        "start": { "type": "string" },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "text"], "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "speaker": { "$ref": "#/$defs/id" },
+              "text": { "type": "string" },
+              "when": { "type": "string", "description": "Condição livre para mostrar este nó em vez de outro (ex.: 'crime')." },
+              "next": { "type": "string" },
+              "end": { "type": "boolean" },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object", "required": ["text"], "additionalProperties": false,
+                  "properties": {
+                    "text": { "type": "string" },
+                    "tag": { "type": "string", "description": "Tom ou intenção (kind, joke, rude...)." },
+                    "outcomes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object", "required": ["result", "text"], "additionalProperties": false,
+                        "properties": {
+                          "result": { "enum": ["good", "bad", "neutral"] },
+                          "text": { "type": "string" },
+                          "next": { "type": "string" },
+                          "delta": { "type": "integer" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    }
+  }
+}

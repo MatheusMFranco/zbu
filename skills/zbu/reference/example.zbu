@@ -1,0 +1,47 @@
+{
+ "format": "constela",
+ "version": "1.0.0",
+ "meta": { "id": "farol", "title": "O Faroleiro", "language": "pt-BR", "summary": "Exemplo mínimo e original: uma ilha, um farol, três pessoas.", "source": { "kind": "original" } },
+ "world": { "name": "Ilha do Vento", "summary": "Uma ilha pequena onde o farol é a única luz depois das oito." },
+ "groups": [
+  { "id": "familia_vidal", "name": "Família Vidal", "kind": "family", "color": "#e0bd5c" },
+  { "id": "pescadores", "name": "Pescadores", "kind": "faction", "color": "#5cc4a4" }
+ ],
+ "places": [
+  { "id": "ilha", "name": "Ilha do Vento", "kind": "region" },
+  { "id": "farol", "name": "Farol", "kind": "building", "parent": "ilha" },
+  { "id": "cais", "name": "Cais", "kind": "outdoor", "parent": "ilha", "group": "pescadores" }
+ ],
+ "characters": [
+  { "id": "ines", "name": "Inês Vidal", "role": "protagonist", "status": "alive", "gender": "female", "age": 17, "groups": ["familia_vidal"], "home": "farol",
+    "summary": "Filha do faroleiro, quer sair da ilha.", "personality": { "traits": ["teimosa", "curiosa"], "want": "Ir estudar no continente", "need": "Perdoar o pai", "flaw": "Não pede ajuda" },
+    "stages": [{ "chapter": "c1", "importance": "central" }] },
+  { "id": "tomas", "name": "Tomás Vidal", "aliases": ["o Faroleiro"], "role": "supporting", "status": "alive", "gender": "male", "age": 52, "groups": ["familia_vidal"], "home": "farol",
+    "occupation": "Faroleiro", "summary": "Acende o farol há trinta anos e nunca saiu da ilha.", "stages": [{ "chapter": "c1", "importance": "major" }] },
+  { "id": "rui", "name": "Rui Prates", "role": "antagonist", "status": "alive", "gender": "male", "groups": ["pescadores"], "home": "cais",
+    "summary": "Dono dos barcos; quer apagar o farol para vender a ilha.", "stages": [{ "chapter": "c1", "importance": "major" }] }
+ ],
+ "relations": [
+  { "from": "tomas", "to": "ines", "type": "kin", "subtype": "parent", "directed": true },
+  { "from": "ines", "to": "tomas", "type": "opinion", "directed": true, "weight": 30, "note": "Ama o pai, mas não o perdoa por ficar." },
+  { "from": "rui", "to": "tomas", "type": "rival", "directed": false, "weight": -60 }
+ ],
+ "chapters": [ { "id": "c1", "n": 1, "title": "A luz", "summary": "Rui oferece comprar o farol; Inês descobre a carta do continente.", "places": ["farol", "cais"], "focus": ["ines"] } ],
+ "scenes": [
+  { "id": "c1_oferta", "chapter": "c1", "order": 1, "time": "19:40", "heading": "EXT. CAIS - ANOITECER", "place": "cais", "title": "A oferta",
+    "summary": "Rui oferece a Tomás um preço alto pelo farol.", "present": ["rui", "tomas", "ines"],
+    "beats": [ { "character": "rui", "text": "Faz a oferta na frente dos pescadores." }, { "character": "tomas", "text": "Recusa sem olhar para ele." }, { "character": "ines", "text": "Faz as contas de cabeça: daria para pagar a faculdade." } ],
+    "effects": [ { "from": "tomas", "to": "rui", "delta": -10 } ], "status": "canon" }
+ ],
+ "dialogues": [
+  { "id": "c1_ines_tomas_pt", "lang": "pt-BR", "chapter": "c1", "scene": "c1_oferta", "player": "ines", "partner": "tomas", "start": "open",
+    "nodes": [
+     { "id": "open", "speaker": "tomas", "text": "Não me olhe assim. O farol não está à venda.",
+       "choices": [
+        { "text": "Nem pela minha faculdade?", "tag": "honest", "outcomes": [ { "result": "good", "text": "(cala um tempo) Você fez as contas. Claro que fez.", "next": "end", "delta": 5 }, { "result": "bad", "text": "Não use isso contra mim.", "next": "end", "delta": -5 } ] },
+        { "text": "Eu não disse nada.", "tag": "evade", "outcomes": [ { "result": "neutral", "text": "Disse com os olhos.", "next": "end" } ] }
+       ] },
+     { "id": "end", "speaker": "tomas", "text": "Sobe. Está na hora de acender.", "end": true }
+    ] }
+ ]
+}
