@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://constela.dev/schema/1.0/constela.schema.json",
+  "$id": "https://raw.githubusercontent.com/MatheusMFranco/zbu/main/skills/zbu/reference/constela.schema.json",
   "title": "Constela Story Format 1.0",
   "description": "Um arquivo de história: personagens, grupos (constelações), lugares, relações, capítulos, cenas mestras e diálogos ramificados. Só arrays de objetos e tipos simples, para que qualquer motor (JavaScript, Unity, Godot, Unreal, iOS, Android) leia sem mapas de chave dinâmica. O único objeto livre é 'ext'.",
   "type": "object",
