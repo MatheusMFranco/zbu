@@ -1,0 +1,47 @@
+{
+ "format": "zbu",
+ "version": "1.0.0",
+ "meta": { "id": "lighthouse", "title": "The Lighthouse Keeper", "language": "en", "summary": "A minimal, original example: an island, a lighthouse, three people.", "source": { "kind": "original" } },
+ "world": { "name": "Wind Island", "summary": "A small island where the lighthouse is the only light after eight o'clock." },
+ "groups": [
+  { "id": "vidal_family", "name": "Vidal Family", "kind": "family", "color": "#e0bd5c" },
+  { "id": "fishermen", "name": "Fishermen", "kind": "faction", "color": "#5cc4a4" }
+ ],
+ "places": [
+  { "id": "island", "name": "Wind Island", "kind": "region" },
+  { "id": "lighthouse", "name": "Lighthouse", "kind": "building", "parent": "island" },
+  { "id": "pier", "name": "Pier", "kind": "outdoor", "parent": "island", "group": "fishermen" }
+ ],
+ "characters": [
+  { "id": "ines", "name": "Inês Vidal", "role": "protagonist", "status": "alive", "gender": "female", "age": 17, "groups": ["vidal_family"], "home": "lighthouse",
+    "summary": "The lighthouse keeper's daughter, who wants to leave the island.", "personality": { "traits": ["stubborn", "curious"], "want": "To go study on the mainland", "need": "To forgive her father", "flaw": "Never asks for help" },
+    "stages": [{ "chapter": "c1", "importance": "central" }] },
+  { "id": "tomas", "name": "Tomás Vidal", "aliases": ["the Keeper"], "role": "supporting", "status": "alive", "gender": "male", "age": 52, "groups": ["vidal_family"], "home": "lighthouse",
+    "occupation": "Lighthouse keeper", "summary": "Has lit the lighthouse for thirty years and never left the island.", "stages": [{ "chapter": "c1", "importance": "major" }] },
+  { "id": "rui", "name": "Rui Prates", "role": "antagonist", "status": "alive", "gender": "male", "groups": ["fishermen"], "home": "pier",
+    "summary": "Owns the boats; wants to shut down the lighthouse to sell the island.", "stages": [{ "chapter": "c1", "importance": "major" }] }
+ ],
+ "relations": [
+  { "from": "tomas", "to": "ines", "type": "kin", "subtype": "parent", "directed": true },
+  { "from": "ines", "to": "tomas", "type": "opinion", "directed": true, "weight": 30, "note": "Loves her father, but doesn't forgive him for staying." },
+  { "from": "rui", "to": "tomas", "type": "rival", "directed": false, "weight": -60 }
+ ],
+ "chapters": [ { "id": "c1", "n": 1, "title": "The Light", "summary": "Rui offers to buy the lighthouse; Inês finds the letter from the mainland.", "places": ["lighthouse", "pier"], "focus": ["ines"] } ],
+ "scenes": [
+  { "id": "c1_offer", "chapter": "c1", "order": 1, "time": "19:40", "heading": "EXT. PIER - DUSK", "place": "pier", "title": "The Offer",
+    "summary": "Rui offers Tomás a high price for the lighthouse.", "present": ["rui", "tomas", "ines"],
+    "beats": [ { "character": "rui", "text": "Makes the offer in front of the fishermen." }, { "character": "tomas", "text": "Refuses without looking at him." }, { "character": "ines", "text": "Does the math in her head: it would pay for college." } ],
+    "effects": [ { "from": "tomas", "to": "rui", "delta": -10 } ], "status": "canon" }
+ ],
+ "dialogues": [
+  { "id": "c1_ines_tomas_en", "lang": "en", "chapter": "c1", "scene": "c1_offer", "player": "ines", "partner": "tomas", "start": "open",
+    "nodes": [
+     { "id": "open", "speaker": "tomas", "text": "Don't look at me like that. The lighthouse isn't for sale.",
+       "choices": [
+        { "text": "Not even for my college?", "tag": "honest", "outcomes": [ { "result": "good", "text": "(silent for a moment) You did the math. Of course you did.", "next": "end", "delta": 5 }, { "result": "bad", "text": "Don't use that against me.", "next": "end", "delta": -5 } ] },
+        { "text": "I didn't say anything.", "tag": "evade", "outcomes": [ { "result": "neutral", "text": "You said it with your eyes.", "next": "end" } ] }
+       ] },
+     { "id": "end", "speaker": "tomas", "text": "Go up. It's time to light it.", "end": true }
+    ] }
+ ]
+}
