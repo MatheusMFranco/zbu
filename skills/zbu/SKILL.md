@@ -1,192 +1,194 @@
 ---
 name: zbu
-description: Extrai de um livro, roteiro, PDF ou texto de história um arquivo no Constela Story Format (.zbu, um JSON em UTF-8). O arquivo traz fichas de personagens, constelações (grupos, famílias, facções e as relações entre personagens), lugares, capítulos e cenas mestras com o que cada personagem faz em cada cena. Fica pronto para frontends de fichas e constelações e para motores de jogo (Unity, Godot, Unreal, web, iOS, Android). Use quando a pessoa enviar uma história (PDF, .txt, .md, .docx, .epub ou texto colado) e pedir personagens, relações, árvore ou constelação de personagens, fichas, master scenes, cenas por personagem ou "o arquivo constela/JSON" da história. Também serve para atualizar um .zbu existente com capítulos novos.
+description: Extracts a Zone of Base Universe file (.zbu, a UTF-8 JSON) from a book, screenplay, PDF or story text. The file holds character sheets, constellations (groups, families, factions and the relations between characters), places, chapters and master scenes with what each character does in each scene. It is ready for character-sheet and constellation frontends and for game engines (Unity, Godot, Unreal, web, iOS, Android). Use it when someone sends a story (PDF, .txt, .md, .docx, .epub or pasted text) and asks for characters, relations, a character tree or constellation, character sheets, master scenes, scenes per character, or "the zbu/JSON file" of the story. Also use it to update an existing .zbu with new chapters.
 ---
 
-# História → Constela
+# Story → Zone of Base Universe
 
-Você recebe uma história e entrega **um arquivo `.zbu` válido**. O formato está em `reference/SPEC.md` e `reference/constela.schema.json`; leia o SPEC antes da primeira extração da conversa. Um exemplo pequeno e completo está em `reference/example.zbu`.
+You receive a story and deliver **one valid `.zbu` file**. The format is defined in `reference/SPEC.md` and `reference/zbu.schema.json`; read the SPEC before the first extraction in a conversation. A small, complete example is in `reference/example.zbu`.
 
-Os scripts em `scripts/` só precisam de Node 18 ou mais novo:
+The scripts in `scripts/` only need Node 18 or newer:
 
-- `split-chapters.mjs` divide o livro em capítulos.
-- `merge.mjs` junta as partes e resolve apelidos.
-- `validate.mjs` confere o schema e as referências.
+- `split-chapters.mjs` splits the book into chapters.
+- `merge.mjs` joins the parts and resolves aliases.
+- `validate.mjs` checks the schema and the references.
 
-Rode-os a partir da pasta desta skill ou passe o caminho completo.
+Run them from this skill's folder or pass the full path.
 
-## O que o arquivo precisa ter
+Write the file's text (summaries, bios, beats, notes) in the language the person uses with you, unless they ask for another one, and set `meta.language` to it.
 
-| Parte | Conteúdo |
+## What the file must contain
+
+| Part | Content |
 |---|---|
-| `meta` | `id` (slug do título), `title`, `language` (o idioma em que você escreve os resumos), `source` (`kind`, título, autor, ano). |
-| `world` | Nome, época e `rules`: as regras do mundo, uma por frase (magia, tecnologia, sociedade). |
-| `groups` | As constelações: famílias, casas, escolas, facções, equipes, espécies. Dê uma `color` diferente a cada uma. |
-| `places` | Lugares em árvore (`parent`), dos grandes aos pequenos. Só os que têm cena ou importam para alguém. |
-| `characters` | Todos os personagens com nome que **fazem** algo, mais os citados que importam para a trama. |
-| `relations` | Parentesco, romance, amizade, mentoria, rivalidade, inimizade e opiniões, sempre com base no texto. |
-| `chapters` | Um por capítulo do livro, com `summary` e `focus`. |
-| `scenes` | As cenas mestras de cada capítulo, com `beats` por personagem presente. |
+| `meta` | `id` (slug of the title), `title`, `language` (the language you write the summaries in), `source` (`kind`, title, author, year). |
+| `world` | Name, era and `rules`: the rules of the world, one per sentence (magic, technology, society). |
+| `groups` | The constellations: families, houses, schools, factions, teams, species. Give each one a different `color`. |
+| `places` | Places as a tree (`parent`), from large to small. Only those that have a scene or matter to someone. |
+| `characters` | Every named character who **does** something, plus the mentioned ones who matter to the plot. |
+| `relations` | Kinship, romance, friendship, mentorship, rivalry, enmity and opinions, always grounded in the text. |
+| `chapters` | One per chapter of the book, with `summary` and `focus`. |
+| `scenes` | The master scenes of each chapter, with `beats` for each character present. |
 
-Os diálogos (`dialogues`) ficam de fora, salvo quando a pessoa pedir e o texto for dela (veja **Direitos**).
+Dialogues (`dialogues`) are left out unless the person asks for them and the text is theirs (see **Rights**).
 
-## Passo a passo
+## Step by step
 
-Crie uma pasta de trabalho (`constela-work/<id>/`) e escreva tudo em arquivos, nunca no chat: um romance dá um JSON de centenas de KB.
+Create a working folder (`zbu-work/<id>/`) and write everything to files, never to the chat: a novel produces a JSON of hundreds of KB.
 
-### 1. Texto
+### 1. Text
 
-- **PDF:** use o que o seu ambiente oferecer: uma ferramenta ou skill de PDF, `pdftotext -layout` ou `pypdf` em Python. Se o PDF for escaneado e o texto sair vazio, faça OCR (`ocrmypdf`, Tesseract ou o OCR do sistema operacional).
-- **.docx e .epub:** converta para texto.
-- **Texto colado:** salve como está.
+- **PDF:** use whatever your environment offers: a PDF tool or skill, `pdftotext -layout`, or `pypdf` in Python. If the PDF is scanned and the text comes out empty, run OCR (`ocrmypdf`, Tesseract or the operating system's OCR).
+- **.docx and .epub:** convert to text.
+- **Pasted text:** save it as is.
 
-Salve em `source.txt` e confira se acentos e quebras de parágrafo sobreviveram.
+Save it as `source.txt` and check that accents and paragraph breaks survived.
 
-### 2. Capítulos
+### 2. Chapters
 
-```powershell
-node scripts/split-chapters.mjs constela-work/<id>/source.txt constela-work/<id>/caps
+```sh
+node scripts/split-chapters.mjs zbu-work/<id>/source.txt zbu-work/<id>/chapters
 ```
 
-Leia `caps/index.json`. Se a divisão saiu errada (um capítulo com 30 mil palavras, ou 200 capítulos de 50), ajuste com `--words` ou corte à mão. O id de cada capítulo é o do índice (`c01`, `c02`, ...).
+Read `chapters/index.json`. If the split went wrong (one chapter with 30,000 words, or 200 chapters of 50), adjust with `--words` or cut by hand. Each chapter's id is the one in the index (`c01`, `c02`, ...).
 
-### 3. Censo
+### 3. Census
 
-Percorra o livro inteiro uma vez, depressa, e monte três listas, guardadas em `registry.json`:
+Go through the whole book once, quickly, and build three lists, saved in `registry.json`:
 
-- **personagens:** id, nome canônico e todos os apelidos;
-- **grupos;**
-- **lugares.**
+- **characters:** id, canonical name and every alias;
+- **groups;**
+- **places.**
 
-Isto fixa os ids **antes** de extrair, para que "Harry", "Potter", "o menino" e "Mr. H. Potter" virem todos `harry_potter`. Os apelidos vão também para `aliases.json`, no formato `{"aliases":[{"from":"o_menino","to":"harry_potter"}]}`, que o merge usa para consertar ids que escaparem.
+This fixes the ids **before** extraction, so that "Harry", "Potter", "the boy" and "Mr. H. Potter" all become `harry_potter`. The aliases also go to `aliases.json`, as `{"aliases":[{"from":"the_boy","to":"harry_potter"}]}`, which the merge uses to fix ids that slip through.
 
-### 4. Um capítulo por vez
+### 4. One chapter at a time
 
-Para cada `caps/cNN.txt`, escreva `parts/cNN.json`, um Constela **parcial** e válido. Ele traz:
+For each `chapters/cNN.txt`, write `parts/cNN.json`, a **partial** and valid zbu file. It holds:
 
-- o `chapter` (`id`, `n`, `title`, `summary` de 2 a 4 frases, `focus`, `places`);
-- as `scenes` do capítulo (regras abaixo);
-- os personagens, grupos e lugares **novos** no capítulo. Dos que já existem, só os campos que o capítulo revela;
-- `stages` com a importância de cada personagem presente neste capítulo;
-- `timeline` para o que muda a vida de alguém: morte, mudança, novo cargo, revelação;
-- as `relations` que o capítulo mostra, com `since: "cNN"` quando a relação começa ali e `evidence: [{chapter, note}]`.
+- the `chapter` (`id`, `n`, `title`, a `summary` of 2 to 4 sentences, `focus`, `places`);
+- the chapter's `scenes` (rules below);
+- the characters, groups and places that are **new** in the chapter. For the ones that already exist, only the fields the chapter reveals;
+- `stages` with the importance of each character present in this chapter;
+- `timeline` for what changes someone's life: death, a move, a new position, a revelation;
+- the `relations` the chapter shows, with `since: "cNN"` when the relation starts there, and `evidence: [{chapter, note}]`.
 
-Depois de cada parte, rode `node scripts/validate.mjs parts/cNN.json reference/constela.schema.json` e conserte os erros. Nas partes, os avisos de referência a capítulos ou lugares de outras partes são esperados.
+After each part, run `node scripts/validate.mjs parts/cNN.json` and fix the errors. In parts, warnings about references to chapters or places from other parts are expected.
 
-Em livros longos, trabalhe em lotes de 3 a 5 capítulos. Se puder usar subagentes, mande um capítulo para cada um, com o `registry.json` e estas regras.
+For long books, work in batches of 3 to 5 chapters. If you can use subagents, give each one a chapter, along with `registry.json` and these rules.
 
-### 5. Juntar
+### 5. Merge
 
-```powershell
-node scripts/merge.mjs constela-work/<id>/<id>.zbu constela-work/<id>/parts/*.json --aliases constela-work/<id>/aliases.json
+```sh
+node scripts/merge.mjs zbu-work/<id>/<id>.zbu zbu-work/<id>/parts/*.json --aliases zbu-work/<id>/aliases.json
 ```
 
-### 6. Consolidar
+### 6. Consolidate
 
-Com o livro inteiro em vista:
+With the whole book in view:
 
-- Escreva para cada personagem `summary`, `bio`, `personality` e `appearance`, e defina o `role` (rubricas abaixo). A bio cobre o livro todo e é escrita com as suas palavras.
-- Revise os pesos das relações: o último capítulo em que a relação aparece manda.
-- Quem ficou sem nenhuma relação ganha pelo menos uma, se o texto permitir. Se não permitir, provavelmente é `mentioned`.
-- Preencha `meta`, `world` e as cores dos grupos.
+- Write `summary`, `bio`, `personality` and `appearance` for each character, and set the `role` (rubrics below). The bio covers the whole book and is written in your own words.
+- Review the relation weights: the last chapter in which the relation appears decides.
+- Anyone left with no relation gets at least one, if the text allows. If it doesn't, they are probably `mentioned`.
+- Fill in `meta`, `world` and the group colors.
 
-### 7. Validar e entregar
+### 7. Validate and deliver
 
-```powershell
-node scripts/validate.mjs constela-work/<id>/<id>.zbu reference/constela.schema.json
+```sh
+node scripts/validate.mjs zbu-work/<id>/<id>.zbu
 ```
 
-Repita até sair `OK` e leia os avisos. Depois entregue:
+Repeat until it prints `OK`, and read the warnings. Then report:
 
-- o caminho do arquivo;
-- os números (personagens, grupos, relações, capítulos, cenas);
-- o que ficou de fora ou é incerto;
-- como abrir. Para motores e frontends, aponte a seção "Ler em cada motor" do SPEC.
+- the file's path;
+- the numbers (characters, groups, relations, chapters, scenes);
+- what was left out or is uncertain;
+- how to open it. For engines and frontends, point to the "Reading it in each engine" section of the SPEC.
 
-## Rubricas
+## Rubrics
 
-**Ids.** Use ASCII em snake_case do nome mais completo: `harry_potter`, `minerva_mcgonagall`, `hogwarts`, `hogwarts_great_hall`. Cenas são `cNN_sMM` e capítulos `cNN`. Um id não muda depois do censo.
+**Ids.** Use ASCII snake_case of the fullest name: `harry_potter`, `minerva_mcgonagall`, `hogwarts`, `hogwarts_great_hall`. Scenes are `cNN_sMM` and chapters `cNN`. An id never changes after the census.
 
-**Quem entra.** Todo personagem com nome que age ou fala. Animais e criaturas que agem também entram (`kind: "animal"` ou `"creature"`). Quem só é citado entra quando importa para a trama ou para a árvore familiar (`role: "mentioned"`). Use `kind: "collective"` só quando o texto trata um grupo como um único ator, como "a multidão" ou "os guardas". Prefira sempre os indivíduos.
+**Who gets in.** Every named character who acts or speaks. Animals and creatures that act also get in (`kind: "animal"` or `"creature"`). Characters who are only mentioned get in when they matter to the plot or to the family tree (`role: "mentioned"`). Use `kind: "collective"` only when the text treats a group as a single actor, such as "the crowd" or "the guards". Always prefer individuals.
 
-**`role`, pelo livro inteiro.** Cada personagem recebe um destes:
+**`role`, across the whole book.** Each character gets one of:
 
-- `protagonist`: o ponto de vista ou a pessoa cuja meta move o livro;
-- `deuteragonist`: um ou dois, os mais próximos do protagonista;
-- `antagonist`: quem se opõe à meta central;
-- `supporting`: aparece em vários capítulos e muda a trama;
-- `minor`: aparece pouco;
-- `mentioned`: só é citado.
+- `protagonist`: the point of view, or the person whose goal drives the book;
+- `deuteragonist`: one or two, the closest to the protagonist;
+- `antagonist`: whoever opposes the central goal;
+- `supporting`: appears in several chapters and changes the plot;
+- `minor`: appears little;
+- `mentioned`: is only mentioned.
 
-**`stages[].importance`, por capítulo.**
+**`stages[].importance`, per chapter.**
 
-| Nível | Quando |
+| Level | When |
 |---|---|
-| `central` | O capítulo gira em torno da pessoa. |
-| `major` | Conduz pelo menos uma cena. |
-| `supporting` | Está presente e age. |
-| `background` | Está presente sem agir, ou é citada de um jeito que pesa. |
+| `central` | The chapter revolves around the person. |
+| `major` | Leads at least one scene. |
+| `supporting` | Is present and acts. |
+| `background` | Is present without acting, or is mentioned in a way that matters. |
 
-Se a pessoa não aparece no capítulo, não escreva o stage.
+If the person doesn't appear in the chapter, don't write the stage.
 
-**Relações.**
+**Relations.**
 
-- Parentesco vai do mais velho para o mais novo (`parent`, `grandparent`); `spouse` e `sibling` usam `directed: false`.
-- O que alguém sente por outro, sem rótulo claro, vira `opinion` com `directed: true`.
-- Rótulos claros usam o tipo: `friend`, `romance`, `mentor`, `rival`, `enemy`, `ally` ou `work`.
+- Kinship goes from older to younger (`parent`, `grandparent`); `spouse` and `sibling` use `directed: false`.
+- What someone feels about another, without a clear label, becomes `opinion` with `directed: true`.
+- Clear labels use the type: `friend`, `romance`, `mentor`, `rival`, `enemy`, `ally` or `work`.
 
-Pesos:
+Weights:
 
-| Peso | Sentido |
+| Weight | Meaning |
 |---|---|
-| ±90 | O centro da vida da pessoa. |
-| ±60 | Forte e declarado. |
-| ±30 | Claro. |
-| ±10 | Leve. |
+| ±90 | The center of the person's life. |
+| ±60 | Strong and declared. |
+| ±30 | Clear. |
+| ±10 | Slight. |
 
-Quando o sentimento muda no meio do livro, a relação antiga ganha `until` e a nova ganha `since`. A `note` explica em uma frase, com as suas palavras.
+When the feeling changes midway through the book, the old relation gets `until` and the new one gets `since`. The `note` explains it in one sentence, in your own words.
 
-**Cenas.** Uma cena é um lugar e um tempo contínuos: mudou o lugar ou pulou o tempo, é outra cena. Cada cena traz:
+**Scenes.** A scene is one continuous place and time: if the place changes or time jumps, it's another scene. Each scene has:
 
-- `heading` no estilo de roteiro (`INT. COZINHA DOS DURSLEY - MANHÃ`);
-- `title` curto;
-- `summary` em 1 a 3 frases e `outcome`, o que muda depois;
-- `present`, quem está fisicamente lá, e `mentioned`;
-- **um `beat` por presente que faz algo**: uma frase sobre o que *aquela* pessoa faz ou sente. Juntando os beats de alguém capítulo a capítulo, sai a jornada dela;
-- `effects`, quando a cena muda uma relação (`delta` de −30 a +30).
+- a screenplay-style `heading` (`INT. DURSLEYS' KITCHEN - MORNING`);
+- a short `title`;
+- a `summary` of 1 to 3 sentences and an `outcome`, what changes afterwards;
+- `present`, who is physically there, and `mentioned`;
+- **one `beat` per present character who does something**: one sentence about what *that* person does or feels. Joining someone's beats chapter by chapter gives their journey;
+- `effects`, when the scene changes a relation (`delta` from −30 to +30).
 
-Use `day` e `time` só quando o texto diz. Um capítulo comum tem de 2 a 8 cenas.
+Use `day` and `time` only when the text says. An ordinary chapter has 2 to 8 scenes.
 
-**Roteiros (Celtx, Final Draft, Fountain).** Cada cabeçalho `INT.`/`EXT.` é uma cena, e o cabeçalho vai inteiro para `heading`, como está no roteiro. Os nomes em maiúsculas sobre as falas são os personagens, e `(CONT'D)` não cria cena nova. Um roteiro curto, sem capítulos, se divide em atos pelas viradas da trama (2 a 5 capítulos); não precisa de `split-chapters.mjs` nem de partes, e o arquivo pode sair direto. Personagens que morrem ganham `status: "dead"` e um evento na `timeline` com `changes: [{"field": "status", "value": "dead"}]` no capítulo da morte, para que as fichas os mostrem vivos antes disso.
+**Screenplays (Celtx, Final Draft, Fountain).** Each `INT.`/`EXT.` heading is a scene, and the heading goes whole into `heading`, as written in the screenplay. The uppercase names above the lines are the characters, and `(CONT'D)` does not start a new scene. A short screenplay with no chapters is split into acts at the plot's turning points (2 to 5 chapters); it doesn't need `split-chapters.mjs` or parts, and the file can be written directly. Characters who die get `status: "dead"` and a `timeline` event with `changes: [{"field": "status", "value": "dead"}]` in the chapter of their death, so character sheets show them alive before that.
 
-**`timeline`.** Só registre mudanças de estado: morre, muda de casa, ganha um cargo, descobre quem é. Use `changes`, como `[{"field": "status", "value": "dead"}]`.
+**`timeline`.** Record only changes of state: someone dies, moves, gets a position, finds out who they are. Use `changes`, such as `[{"field": "status", "value": "dead"}]`.
 
-**Fidelidade.** Registre só o que o texto sustenta. Uma inferência leva "(inferido)" na `note`. Não traga o que acontece em continuações, filmes ou adaptações, a menos que a pessoa peça. O arquivo descreve **este** texto.
+**Faithfulness.** Record only what the text supports. An inference carries "(inferred)" in the `note`. Don't bring in what happens in sequels, films or adaptations unless the person asks. The file describes **this** text.
 
-**Tamanho esperado.** Um romance de 300 páginas dá:
+**Expected size.** A 300-page novel gives:
 
-- de 40 a 120 personagens;
-- de 200 a 600 relações;
-- de 80 a 250 cenas.
+- 40 to 120 characters;
+- 200 to 600 relations;
+- 80 to 250 scenes.
 
-Não encha o arquivo: um figurante de uma cena fica `minor`, com um `summary` e nada mais.
+Don't pad the file: an extra in one scene stays `minor`, with a `summary` and nothing else.
 
-## Direitos
+## Rights
 
-Se a obra não é da pessoa (um livro publicado, como *Harry Potter e a Pedra Filosofal*), o arquivo é uma **análise**:
+If the work isn't the person's own (a published book, such as *Harry Potter and the Philosopher's Stone*), the file is an **analysis**:
 
-- Resumos, bios, beats e notas são sempre escritos com as suas palavras.
-- Nunca copie trechos. Uma citação, se for indispensável como evidência, tem no máximo 15 palavras e fica em `evidence.note`, entre aspas. Mesmo assim, que seja rara.
-- Não transcreva falas do livro para `dialogues`.
-- Nomes, lugares e fatos da trama podem entrar: são o que o arquivo descreve.
+- Summaries, bios, beats and notes are always written in your own words.
+- Never copy passages. A quotation, if it's essential as evidence, is at most 15 words and goes in `evidence.note`, in quotation marks. Even then, keep it rare.
+- Don't transcribe the book's lines into `dialogues`.
+- Names, places and plot facts can go in: they are what the file describes.
 
-Se o texto é da própria pessoa, você pode transcrever as falas e montar `dialogues` com elas quando ela pedir.
+If the text is the person's own, you can transcribe the lines and build `dialogues` from them when they ask.
 
-## Atualizar um arquivo existente
+## Updating an existing file
 
-Para capítulos novos de uma história que já tem `.zbu`:
+For new chapters of a story that already has a `.zbu`:
 
-1. Use o arquivo existente como registro de ids.
-2. Extraia só os capítulos novos em `parts/`.
-3. Rode `merge.mjs existente.zbu parts/*.json`.
-4. Consolide e valide de novo.
+1. Use the existing file as the id registry.
+2. Extract only the new chapters into `parts/`.
+3. Run `merge.mjs updated.zbu existing.zbu parts/*.json`: the existing file goes in as the first part.
+4. Consolidate and validate again.

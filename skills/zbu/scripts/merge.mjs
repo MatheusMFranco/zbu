@@ -1,10 +1,10 @@
-// Junta vários arquivos Constela parciais (um por capítulo, por exemplo) num só, sem dependências.
-// - Personagens, grupos, lugares e capítulos com o mesmo id viram um: campos vazios são preenchidos, listas somadas sem repetir,
-//   e o texto mais longo vence em bio, summary, description.
-// - Relações com o mesmo from, to, type e subtype viram uma: o peso é o da parte mais recente, 'since' é o da primeira parte em que aparece,
-//   e as notas e evidências se somam.
-// - Um arquivo de apelidos ({"aliases": [{"from": "harry", "to": "harry_potter"}]}) troca ids em todo o documento antes de juntar.
-// Uso: node merge.mjs saida.zbu parte1.json parte2.json ... [--aliases apelidos.json]
+// Merges several partial zbu files (one per chapter, for example) into one, with no dependencies.
+// - Characters, groups, places and chapters with the same id become one: empty fields are filled, lists are joined without repeats,
+//   and the longest text wins in bio, summary, description.
+// - Relations with the same from, to, type and subtype become one: the weight comes from the latest part, 'since' from the first part
+//   where it appears, and notes and evidence add up.
+// - An aliases file ({"aliases": [{"from": "harry", "to": "harry_potter"}]}) replaces ids across the whole document before merging.
+// Usage: node merge.mjs output.zbu part1.json part2.json ... [--aliases aliases.json]
 
 const LONGEST = new Set(['bio', 'summary', 'description', 'outcome', 'appearance', 'logline', 'note']);
 const uniq = (list, key = (x) => JSON.stringify(x)) => { const seen = new Set(); return list.filter((x) => { const k = key(x); if (seen.has(k)) return false; seen.add(k); return true; }); };
@@ -13,7 +13,7 @@ const mergeValue = (a, b, field) => {
   if (a === undefined || a === null || a === '') return b;
   if (b === undefined || b === null || b === '') return a;
   if (Array.isArray(a) && Array.isArray(b)) {
-    if (field === 'stages') return uniq([...b, ...a], (x) => x.chapter); // a parte mais nova manda na importância do capítulo
+    if (field === 'stages') return uniq([...b, ...a], (x) => x.chapter); // the newest part decides the chapter's importance
     if (field === 'timeline') return uniq([...a, ...b], (x) => `${x.chapter}|${x.text}`);
     return uniq([...a, ...b]);
   }
@@ -41,7 +41,7 @@ const renameIds = (doc, map) => {
 export const merge = (docs, { aliases = [] } = {}) => {
   const map = new Map(aliases.map((a) => [a.from, a.to]));
   const parts = docs.map((d) => renameIds(d, map));
-  const out = { format: 'constela', version: '1.0.0', meta: {}, world: {}, groups: [], places: [], characters: [], relations: [], chapters: [], scenes: [], dialogues: [] };
+  const out = { format: 'zbu', version: '1.0.0', meta: {}, world: {}, groups: [], places: [], characters: [], relations: [], chapters: [], scenes: [], dialogues: [] };
   const byId = {};
   for (const k of ['groups', 'places', 'characters', 'chapters', 'scenes', 'dialogues']) byId[k] = new Map();
   const rel = new Map();
@@ -58,14 +58,14 @@ export const merge = (docs, { aliases = [] } = {}) => {
       if (r.weight !== undefined) m.weight = r.weight;
       if (old.axes || r.axes) m.axes = { ...old.axes, ...r.axes };
       if (old.note && r.note && old.note !== r.note && !old.note.includes(r.note)) m.note = `${old.note} ${r.note}`;
-      if (old.since) m.since = old.since; else delete m.since; // a primeira vez em que a relação aparece; sem 'since' quer dizer que já existia antes
+      if (old.since) m.since = old.since; else delete m.since; // the first time the relation appears; no 'since' means it already existed before
       if (r.until) m.until = r.until;
       rel.set(key, m);
     }
   }
   for (const k of Object.keys(byId)) out[k] = [...byId[k].values()];
   out.relations = [...rel.values()].filter((r) => r.from !== r.to);
-  // Capítulos em ordem; cenas em ordem dentro do capítulo.
+  // Chapters in order; scenes in order within each chapter.
   out.chapters.sort((a, b) => a.n - b.n);
   const chN = new Map(out.chapters.map((c) => [c.id, c.n]));
   out.scenes.sort((a, b) => (chN.get(a.chapter) ?? 0) - (chN.get(b.chapter) ?? 0) || a.order - b.order);
@@ -80,8 +80,8 @@ if (typeof process !== 'undefined' && process.argv?.[1] && import.meta.url === (
   const ai = args.indexOf('--aliases');
   const aliases = ai >= 0 ? JSON.parse(readFileSync(args.splice(ai, 2)[1], 'utf8')).aliases : [];
   const [outFile, ...inputs] = args;
-  if (!outFile || !inputs.length) { console.error('uso: node merge.mjs saida.zbu parte1.json parte2.json ... [--aliases apelidos.json]'); process.exit(2); }
+  if (!outFile || !inputs.length) { console.error('usage: node merge.mjs output.zbu part1.json part2.json ... [--aliases aliases.json]'); process.exit(2); }
   const doc = merge(inputs.map((f) => JSON.parse(readFileSync(f, 'utf8'))), { aliases });
   writeFileSync(outFile, `${JSON.stringify(doc, null, 1)}\n`);
-  console.log(`${outFile}: ${doc.characters?.length ?? 0} personagens, ${doc.relations?.length ?? 0} relações, ${doc.scenes?.length ?? 0} cenas, de ${inputs.length} partes.`);
+  console.log(`${outFile}: ${doc.characters?.length ?? 0} characters, ${doc.relations?.length ?? 0} relations, ${doc.scenes?.length ?? 0} scenes, from ${inputs.length} parts.`);
 }

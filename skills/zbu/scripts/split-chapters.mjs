@@ -1,7 +1,7 @@
-// Divide o texto de um livro em capítulos, um arquivo por capítulo, sem dependências.
-// Reconhece cabeçalhos como "Capítulo 3", "CHAPTER THREE", "Chapitre 2", "Kapitel 4", "Глава 5", "第六章", "VII" ou "12" sozinhos na linha.
-// Sem cabeçalhos, corta em blocos de ~5000 palavras no fim de um parágrafo.
-// Uso: node split-chapters.mjs livro.txt pasta-de-saida [--words 5000]
+// Splits a book's text into chapters, one file per chapter, with no dependencies.
+// Recognizes headings such as "Chapter 3", "CHAPTER THREE", "Capítulo 3", "Chapitre 2", "Kapitel 4", "Глава 5", "第六章", "VII" or "12" alone on a line.
+// Without headings, it cuts blocks of ~5000 words at the end of a paragraph.
+// Usage: node split-chapters.mjs book.txt output-folder [--words 5000]
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -13,14 +13,14 @@ export const split = (text, { words = 5000 } = {}) => {
   const starts = [];
   lines.forEach((l, i) => {
     if (!HEAD.test(l)) return;
-    // Um cabeçalho fica sozinho: linha vazia antes (ou início) e texto logo depois.
+    // A heading stands alone: a blank line before it (or the start of the file) and text right after.
     const before = i === 0 || !lines[i - 1].trim();
     if (before && l.trim().length <= 80) starts.push(i);
   });
   const count = (s) => s.split(/\s+/).filter(Boolean).length;
   let parts;
   if (starts.length >= 2) {
-    // Ignora o sumário: cabeçalhos colados uns nos outros (menos de 40 palavras entre eles) no começo do livro.
+    // Skip the table of contents: headings packed together (fewer than 40 words apart) at the start of the book.
     const real = starts.filter((s, k) => count(lines.slice(s, starts[k + 1] ?? lines.length).join(' ')) >= 40);
     parts = real.map((s, k) => {
       const body = lines.slice(s, real[k + 1] ?? lines.length).join('\n').trim();
@@ -29,16 +29,16 @@ export const split = (text, { words = 5000 } = {}) => {
       return { title, body };
     });
     const front = lines.slice(0, real[0]).join('\n').trim();
-    if (count(front) > 300) parts.unshift({ title: 'Abertura', body: front });
+    if (count(front) > 300) parts.unshift({ title: 'Opening', body: front });
   } else {
     parts = [];
     let cur = [];
     let n = 0;
     for (const para of text.split(/\n\s*\n/)) {
       cur.push(para); n += count(para);
-      if (n >= words) { parts.push({ title: `Bloco ${parts.length + 1}`, body: cur.join('\n\n') }); cur = []; n = 0; }
+      if (n >= words) { parts.push({ title: `Block ${parts.length + 1}`, body: cur.join('\n\n') }); cur = []; n = 0; }
     }
-    if (cur.length) parts.push({ title: `Bloco ${parts.length + 1}`, body: cur.join('\n\n') });
+    if (cur.length) parts.push({ title: `Block ${parts.length + 1}`, body: cur.join('\n\n') });
   }
   return parts.map((p, i) => ({ n: i + 1, id: `c${String(i + 1).padStart(2, '0')}`, title: p.title, words: count(p.body), body: p.body }));
 };
@@ -48,11 +48,11 @@ if (typeof process !== 'undefined' && process.argv?.[1] && import.meta.url === (
   const wi = args.indexOf('--words');
   const words = wi >= 0 ? Number(args.splice(wi, 2)[1]) : 5000;
   const [file, out] = args;
-  if (!file || !out) { console.error('uso: node split-chapters.mjs livro.txt pasta-de-saida [--words 5000]'); process.exit(2); }
+  if (!file || !out) { console.error('usage: node split-chapters.mjs book.txt output-folder [--words 5000]'); process.exit(2); }
   const parts = split(readFileSync(file, 'utf8'), { words });
   mkdirSync(out, { recursive: true });
   for (const p of parts) writeFileSync(join(out, `${p.id}.txt`), p.body);
   writeFileSync(join(out, 'index.json'), `${JSON.stringify(parts.map(({ body, ...rest }) => ({ ...rest, file: `${rest.id}.txt` })), null, 1)}\n`);
-  for (const p of parts) console.log(`${p.id}  ${String(p.words).padStart(6)} palavras  ${p.title}`);
-  console.log(`${parts.length} partes, ${parts.reduce((a, p) => a + p.words, 0)} palavras.`);
+  for (const p of parts) console.log(`${p.id}  ${String(p.words).padStart(6)} words  ${p.title}`);
+  console.log(`${parts.length} parts, ${parts.reduce((a, p) => a + p.words, 0)} words.`);
 }

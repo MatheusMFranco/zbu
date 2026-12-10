@@ -1,72 +1,74 @@
-# zbu
+# Zone of Base Universe
 
-Uma skill de IA que lê uma história (livro, roteiro, PDF ou texto) e devolve um arquivo **`.zbu`**: um JSON com os personagens, os grupos a que eles pertencem, as relações entre eles, os lugares, os capítulos e as cenas.
+An AI skill that reads a story (a book, screenplay, PDF or text) and returns a **`.zbu`** file: a JSON with the characters, the groups they belong to, the relations between them, the places, the chapters and the scenes.
 
-A skill segue o padrão aberto [Agent Skills](https://agentskills.io): uma pasta com um `SKILL.md`, scripts e referências. Funciona no Claude, no Codex, no Gemini CLI e em qualquer agente que leia esse padrão.
+The skill follows the open [Agent Skills](https://agentskills.io) standard: a folder with a `SKILL.md`, scripts and references. It works with Claude, Codex, Gemini CLI and any agent that reads that standard.
 
-O `.zbu` segue o **Constela Story Format**, um formato aberto. Qualquer programa que lê JSON abre o arquivo: um site, Unity, Godot, Unreal, um app iOS ou Android.
+The `.zbu` file follows the **Zone of Base Universe** format, an open format. Any program that reads JSON opens the file: a website, Unity, Godot, Unreal, an iOS or Android app.
 
-## O que a skill faz
+## What the skill does
 
-Você envia a história e pede as fichas, a árvore de personagens ou "o arquivo zbu". A skill:
+You send the story and ask for the character sheets, the character tree or "the zbu file". The skill:
 
-1. **Tira o texto** do PDF, `.docx`, `.epub`, `.txt` ou do que foi colado. Se o PDF for escaneado, faz OCR.
-2. **Divide em capítulos**, ou em sequências, quando é um roteiro.
-3. **Faz o censo** dos personagens e junta os apelidos de cada um num id só.
-4. **Extrai capítulo por capítulo:** quem aparece, onde, o que cada personagem faz em cada cena, e como as relações mudam.
-5. **Junta as partes** num arquivo só (`scripts/merge.mjs`).
-6. **Consolida:** escreve bio, personalidade, aparência e papel de cada personagem; o resumo da obra; as regras do mundo; as cores dos grupos.
-7. **Valida** o arquivo contra o schema e confere as referências (`scripts/validate.mjs`). Depois informa o caminho, os números e o que ficou incerto.
+1. **Extracts the text** from the PDF, `.docx`, `.epub`, `.txt` or pasted text. If the PDF is scanned, it runs OCR.
+2. **Splits it into chapters**, or into sequences, for a screenplay.
+3. **Takes a census** of the characters and merges each one's aliases into a single id.
+4. **Extracts chapter by chapter:** who appears, where, what each character does in each scene, and how the relations change.
+5. **Merges the parts** into a single file (`scripts/merge.mjs`).
+6. **Consolidates:** writes each character's bio, personality, appearance and role; the summary of the work; the rules of the world; the group colors.
+7. **Validates** the file against the schema and checks the references (`scripts/validate.mjs`). Then it reports the path, the numbers and what is uncertain.
 
-O arquivo final traz:
+The final file holds:
 
-| Parte | O que tem |
+| Part | What's in it |
 |---|---|
-| `meta` | Título, idioma, resumo e de onde a história veio. |
-| `world` | Época, lugar e as regras do mundo. |
-| `groups` | As constelações: famílias, casas, facções, equipes, espécies. |
-| `places` | Os lugares, em árvore, do maior ao menor. |
-| `characters` | Fichas completas: papel, bio, personalidade, aparência, habilidades, linha do tempo e importância em cada capítulo. |
-| `relations` | Parentesco, romance, amizade, mentoria, rivalidade, inimizade e opiniões, cada uma com um peso de −100 a 100. |
-| `chapters` e `scenes` | O resumo de cada capítulo e as cenas mestras, com o que cada personagem faz e como isso muda as relações. |
-| `dialogues` | Opcional: conversas ramificadas com escolhas, para jogos. |
+| `meta` | Title, language, summary and where the story came from. |
+| `world` | Era, place and the rules of the world. |
+| `groups` | The constellations: families, houses, factions, teams, species. |
+| `places` | The places, as a tree, from largest to smallest. |
+| `characters` | Full character sheets: role, bio, personality, appearance, skills, timeline and importance in each chapter. |
+| `relations` | Kinship, romance, friendship, mentorship, rivalry, enmity and opinions, each with a weight from −100 to 100. |
+| `chapters` and `scenes` | Each chapter's summary and its master scenes, with what each character does and how it changes the relations. |
+| `dialogues` | Optional: branching conversations with choices, for games. |
 
-**Direitos autorais:** se a obra é de terceiros, a skill escreve uma análise com as próprias palavras e não copia diálogos nem trechos. Ela só transcreve falas quando o texto é de quem pediu.
+The skill writes the file in the language you use with it, unless you ask for another.
 
-## Instalar
+**Copyright:** if the work belongs to someone else, the skill writes an analysis in its own words and doesn't copy dialogue or passages. It only transcribes lines when the text belongs to the person asking.
 
-A skill é a pasta [`skills/zbu/`](skills/zbu/). Copie a pasta inteira, não só o `SKILL.md`, porque os scripts e as referências ficam ao lado dele. Os scripts precisam de Node.js 18 ou mais novo.
+## Install
 
-| Onde | Para você, em todos os projetos | Só num projeto |
+The skill is the [`skills/zbu/`](skills/zbu/) folder. Copy the whole folder, not just `SKILL.md`, because the scripts and references sit next to it. The scripts need Node.js 18 or newer.
+
+| Where | For you, in every project | In a single project |
 |---|---|---|
 | Claude Code | `~/.claude/skills/zbu/` | `.claude/skills/zbu/` |
-| Codex | `~/.agents/skills/zbu/` (versões antigas: `~/.codex/skills/zbu/`) | `.agents/skills/zbu/` |
-| Gemini CLI | `~/.gemini/skills/zbu/` ou `~/.agents/skills/zbu/` | `.gemini/skills/zbu/` ou `.agents/skills/zbu/` |
-| Outros agentes com Agent Skills | `~/.agents/skills/zbu/` | `.agents/skills/zbu/` |
+| Codex | `~/.agents/skills/zbu/` (older versions: `~/.codex/skills/zbu/`) | `.agents/skills/zbu/` |
+| Gemini CLI | `~/.gemini/skills/zbu/` or `~/.agents/skills/zbu/` | `.gemini/skills/zbu/` or `.agents/skills/zbu/` |
+| Other agents with Agent Skills | `~/.agents/skills/zbu/` | `.agents/skills/zbu/` |
 
-Reinicie o agente depois de copiar.
+Restart the agent after copying.
 
-- **claude.ai ou app do Claude:** compacte a pasta `zbu` em `.zip` e envie em Configurações → Capacidades → Skills.
-- **Gemini CLI, pelo terminal:** `gemini skills install <pasta ou zip>` instala a partir de uma pasta local ou de um arquivo compactado.
-- **IAs sem suporte a skills** (ChatGPT, Gemini ou outro chat): anexe o `SKILL.md`, o `reference/SPEC.md` e o `reference/constela.schema.json` e peça para seguir o `SKILL.md`. Sem um ambiente que rode código, a IA não executa os scripts. Valide o resultado depois, na sua máquina, com `validate.mjs`.
+- **claude.ai or the Claude app:** zip the `zbu` folder and upload it in Settings → Capabilities → Skills.
+- **Gemini CLI, from the terminal:** `gemini skills install <folder or zip>` installs from a local folder or a zipped file.
+- **AIs without skill support** (ChatGPT, Gemini or another chat): attach `SKILL.md`, `reference/SPEC.md` and `reference/zbu.schema.json` and ask it to follow `SKILL.md`. Without an environment that runs code, the AI can't run the scripts. Validate the result afterwards, on your machine, with `validate.mjs`.
 
-Depois é só pedir, por exemplo: *"Extraia o zbu deste livro"*, anexando o PDF.
+Then just ask, for example: *"Extract the zbu from this book"*, with the PDF attached.
 
-## O formato
+## The format
 
-- Especificação: [`skills/zbu/reference/SPEC.md`](skills/zbu/reference/SPEC.md)
-- JSON Schema: [`skills/zbu/reference/constela.schema.json`](skills/zbu/reference/constela.schema.json)
-- Exemplo: [`skills/zbu/reference/example.zbu`](skills/zbu/reference/example.zbu)
+- Specification: [`skills/zbu/reference/SPEC.md`](skills/zbu/reference/SPEC.md)
+- JSON Schema: [`skills/zbu/reference/zbu.schema.json`](skills/zbu/reference/zbu.schema.json)
+- Example: [`skills/zbu/reference/example.zbu`](skills/zbu/reference/example.zbu)
 
-Para validar um arquivo:
+To validate a file:
 
 ```sh
-node skills/zbu/scripts/validate.mjs historia.zbu
+node skills/zbu/scripts/validate.mjs story.zbu
 ```
 
-## Licença
+## License
 
-- **O formato** (especificação, schema e exemplo) está em domínio público, sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Qualquer pessoa pode ler, gravar, implementar e estender o `.zbu` em qualquer programa, aberto ou fechado, sem pedir permissão e sem dar crédito, como acontece com o JSON.
-- **A skill e os scripts** estão sob a licença [MIT](LICENSE).
+- **The format** (specification, schema and example) is in the public domain, under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Anyone can read, write, implement and extend `.zbu` in any program, open or closed, without asking permission or giving credit, just like JSON.
+- **The skill and the scripts** are under the [MIT](LICENSE) license.
 
-O texto completo está em [`LICENSE`](LICENSE).
+The full text is in [`LICENSE`](LICENSE).

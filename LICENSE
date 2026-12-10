@@ -1,9 +1,9 @@
 This repository has two parts with two licenses.
 
-1. The Constela Story Format (.zbu)
+1. The Zone of Base Universe format (.zbu)
 
    The specification (skills/zbu/reference/SPEC.md), the JSON Schema
-   (skills/zbu/reference/constela.schema.json) and the example file
+   (skills/zbu/reference/zbu.schema.json) and the example file
    (skills/zbu/reference/example.zbu) are dedicated to the public domain under
    CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/legalcode
 

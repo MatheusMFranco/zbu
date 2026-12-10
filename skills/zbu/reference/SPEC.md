@@ -1,174 +1,174 @@
-# Constela Story Format 1.0
+# Zone of Base Universe 1.0
 
-Um arquivo JSON que descreve uma história inteira: quem são os personagens, a que grupos pertencem (as **constelações**), como se ligam uns aos outros, o que acontece em cada capítulo (as **cenas mestras**) e, se houver, as conversas ramificadas de um jogo.
+A JSON file that describes a whole story: who the characters are, which groups they belong to (the **constellations**), how they connect to each other, what happens in each chapter (the **master scenes**) and, when there are any, a game's branching conversations.
 
-O formato não é uma API. É um arquivo que qualquer programa lê: um site, Unity, Godot, Unreal, um app iOS ou Android. A skill `zbu` extrai um arquivo destes de qualquer livro, roteiro ou texto.
+The format is not an API. It is a file that any program reads: a website, Unity, Godot, Unreal, an iOS or Android app. The `zbu` skill extracts one of these files from any book, screenplay or text.
 
-- Schema: [`constela.schema.json`](constela.schema.json) (JSON Schema 2020-12)
-- Validador sem dependências: [`validate.mjs`](../scripts/validate.mjs)
-- Junta arquivos parciais: [`merge.mjs`](../scripts/merge.mjs)
-- Exemplo pequeno: [`example.zbu`](example.zbu)
-- Extensão: **`.zbu`**. Por dentro é JSON em UTF-8, sem nada a mais: qualquer leitor de JSON abre o arquivo, só a extensão muda.
-- Tipo MIME: `application/json` (ou `application/vnd.zbu+json`, para quem quiser distinguir).
+- Schema: [`zbu.schema.json`](zbu.schema.json) (JSON Schema 2020-12)
+- Dependency-free validator: [`validate.mjs`](../scripts/validate.mjs)
+- Merges partial files: [`merge.mjs`](../scripts/merge.mjs)
+- Small example: [`example.zbu`](example.zbu)
+- Extension: **`.zbu`**. Inside it is plain UTF-8 JSON, nothing more: any JSON reader opens the file, only the extension changes.
+- MIME type: `application/json` (or `application/vnd.zbu+json`, for those who want to tell it apart).
 
-## Regras de desenho
+## Design rules
 
-1. **Só listas de objetos, nunca mapas com chave dinâmica.** `"characters": [{ "id": "ines", ... }]`, nunca `"characters": { "ines": {...} }`. Assim o arquivo cabe em classes fixas de C#, GDScript, Swift ou Kotlin, inclusive no `JsonUtility` da Unity, que não lê dicionários.
-2. **Tudo se liga por `id`.** Ids em minúsculas, com números, `_` ou `-` (`harry_potter`, `c1_oferta`). Um id não muda entre versões nem entre idiomas.
-3. **O texto principal fica num idioma só** (`meta.language`). Os diálogos trazem o próprio `lang`, então um arquivo pode ter a mesma conversa em sete idiomas.
-4. **O que é só de um motor fica em `ext`**, sob um nome: `"ext": { "betaville": {...}, "unity": {...} }`. Quem não conhece o nome ignora. Fora de `ext`, campo desconhecido é erro, o que pega erros de digitação.
-5. **Quase tudo é opcional.** O mínimo é `format`, `version`, `meta` (`id`, `title`, `language`) e `characters` (`id`, `name`). O resto aparece conforme a história tem.
+1. **Only lists of objects, never maps with dynamic keys.** `"characters": [{ "id": "ines", ... }]`, never `"characters": { "ines": {...} }`. This way the file fits fixed classes in C#, GDScript, Swift or Kotlin, including Unity's `JsonUtility`, which can't read dictionaries.
+2. **Everything links by `id`.** Ids are lowercase, with digits, `_` or `-` (`harry_potter`, `c1_offer`). An id doesn't change between versions or languages.
+3. **The main text is in a single language** (`meta.language`). Dialogues carry their own `lang`, so one file can hold the same conversation in seven languages.
+4. **Anything specific to one engine goes in `ext`**, under a name: `"ext": { "mygame": {...}, "unity": {...} }`. Readers that don't know the name ignore it. Outside `ext`, an unknown field is an error, which catches typos.
+5. **Almost everything is optional.** The minimum is `format`, `version`, `meta` (`id`, `title`, `language`) and `characters` (`id`, `name`). The rest appears as the story needs it.
 
-## O documento
+## The document
 
-| Campo | O que é |
+| Field | What it is |
 |---|---|
-| `format` | Sempre `"constela"`. |
-| `version` | `"1.0.0"`. Versões 1.x só acrescentam campos opcionais. |
-| `meta` | Id, título, idioma, resumo, autores e a fonte (`source.kind`: `original`, `book`, `screenplay`, `game`...). |
-| `world` | Nome do mundo, região, época, resumo e `rules` (as regras do mundo, uma por frase). |
-| `groups` | As constelações: famílias, casas, facções, bairros, equipes. Cada uma pode ter `color` e `parent`. |
-| `places` | Lugares em árvore (`parent`): região › cidade › prédio › sala. Um lugar pode pertencer a um grupo. |
-| `characters` | As fichas. |
-| `relations` | As linhas das constelações. |
-| `chapters` | Capítulos em ordem (`n`). |
-| `scenes` | Cenas mestras. |
-| `dialogues` | Conversas ramificadas. |
-| `ext` | Dados próprios de um motor ou projeto. |
+| `format` | Always `"zbu"`. |
+| `version` | `"1.0.0"`. 1.x versions only add optional fields. |
+| `meta` | Id, title, language, summary, authors and the source (`source.kind`: `original`, `book`, `screenplay`, `game`...). |
+| `world` | Name of the world, region, era, summary and `rules` (the rules of the world, one per sentence). |
+| `groups` | The constellations: families, houses, factions, neighborhoods, teams. Each can have a `color` and a `parent`. |
+| `places` | Places as a tree (`parent`): region › city › building › room. A place can belong to a group. |
+| `characters` | The character sheets. |
+| `relations` | The lines of the constellations. |
+| `chapters` | Chapters in order (`n`). |
+| `scenes` | Master scenes. |
+| `dialogues` | Branching conversations. |
+| `ext` | Data specific to an engine or project. |
 
-## Ficha de personagem
+## Character sheet
 
-- **Quem é:** `name`, `aliases` (apelidos, títulos, como os outros chamam), `kind` (`person`, `creature`, `ghost`, `spirit`, `animal`, `machine`...), `gender`, `pronouns`.
-- **Papel na história:** `role`, um de:
+- **Who they are:** `name`, `aliases` (nicknames, titles, what others call them), `kind` (`person`, `creature`, `ghost`, `spirit`, `animal`, `machine`...), `gender`, `pronouns`.
+- **Role in the story:** `role`, one of:
   - `protagonist`;
-  - `deuteragonist`, o segundo mais importante;
+  - `deuteragonist`, the second most important;
   - `antagonist`;
-  - `supporting`, o elenco principal;
-  - `minor`, quem aparece pouco;
-  - `mentioned`, quem só é citado.
-- **Vida:**
-  - `status`: `alive`, `dead`, `undead`, `missing` ou `unknown`;
-  - `born` e `died`, em anos;
-  - `age`, quando a história não dá anos;
+  - `supporting`, the main cast;
+  - `minor`, someone who appears little;
+  - `mentioned`, someone who is only mentioned.
+- **Life:**
+  - `status`: `alive`, `dead`, `undead`, `missing` or `unknown`;
+  - `born` and `died`, in years;
+  - `age`, when the story gives no years;
   - `causeOfDeath`.
-- **Onde e com quem:** `groups` (ids de grupos), `home` (id de lugar), `occupation`.
-- **Texto:** `summary` (uma frase), `bio` (alguns parágrafos), `appearance`.
-- **Personalidade:**
-  - `traits`, `values` e `fears`;
-  - `want`, o que persegue;
-  - `need`, o que precisa sem saber;
+- **Where and with whom:** `groups` (group ids), `home` (a place id), `occupation`.
+- **Text:** `summary` (one sentence), `bio` (a few paragraphs), `appearance`.
+- **Personality:**
+  - `traits`, `values` and `fears`;
+  - `want`, what they pursue;
+  - `need`, what they need without knowing it;
   - `flaw`;
-  - `archetype`, `alignment` e `temperament`.
-- **Gostos e recursos:** `likes`, `dislikes`, `skills` (nome e nível de 0 a 5), `items`.
-- **Por capítulo:** `stages` guarda a importância (`central`, `major`, `supporting`, `background`, `absent`) e uma nota. `timeline` guarda os acontecimentos, com `changes`: os campos da ficha que mudam dali em diante.
-- **Para jogos:** `playable`, `romanceable`, `color`.
-- **Rastro:** `evidence`, de onde a informação saiu (capítulo, página, nota curta).
+  - `archetype`, `alignment` and `temperament`.
+- **Tastes and resources:** `likes`, `dislikes`, `skills` (name and level from 0 to 5), `items`.
+- **Per chapter:** `stages` holds the importance (`central`, `major`, `supporting`, `background`, `absent`) and a note. `timeline` holds the events, with `changes`: the sheet fields that change from then on.
+- **For games:** `playable`, `romanceable`, `color`.
+- **Trail:** `evidence`, where the information came from (chapter, page, short note).
 
-## Relações
+## Relations
 
-Cada relação tem `from`, `to` e `type`:
+Each relation has `from`, `to` and `type`:
 
-| `type` | Uso | Peso padrão se `weight` faltar |
+| `type` | Use | Default weight if `weight` is missing |
 |---|---|---|
-| `kin` | Parentesco. `subtype`: `parent`, `grandparent`, `sibling`, `spouse`, `cousin`, `uncle`, `guardian`, `in-law`... | — |
-| `romance` | Amor, paixão, namoro, ex (`subtype: "ex"`). | +80 |
-| `friend` | Amizade. | +60 |
-| `ally`, `mentor` | Aliança; mestre e aprendiz (`from` ensina `to`). | +50 |
-| `work` | Chefe, colega, cliente (`subtype` diz qual). | +20 |
-| `rival` | Disputa sem ódio. | −50 |
-| `enemy` | Inimizade. | −80 |
-| `opinion` | O que `from` acha de `to`, sem rótulo. Sempre de um lado só. | — |
+| `kin` | Kinship. `subtype`: `parent`, `grandparent`, `sibling`, `spouse`, `cousin`, `uncle`, `guardian`, `in-law`... | — |
+| `romance` | Love, passion, dating, an ex (`subtype: "ex"`). | +80 |
+| `friend` | Friendship. | +60 |
+| `ally`, `mentor` | Alliance; master and apprentice (`from` teaches `to`). | +50 |
+| `work` | Boss, colleague, client (`subtype` says which). | +20 |
+| `rival` | Competition without hatred. | −50 |
+| `enemy` | Enmity. | −80 |
+| `opinion` | What `from` thinks of `to`, without a label. Always one-sided. | — |
 
-- **Direção:**
-  - `"directed": true` quer dizer que só `from` sente aquilo.
-  - `false` quer dizer que é mútuo.
-  - No parentesco, a linha vai do mais velho para o mais novo: `{ "from": "tomas", "to": "ines", "type": "kin", "subtype": "parent" }` quer dizer que Tomás é pai de Inês.
-- **`weight`:** vai de −100 a 100.
-  - ±90: o centro da vida da pessoa.
-  - ±60: forte.
-  - ±30: claro, mas não decisivo.
-  - ±10: leve.
-- **`axes`:** opcional, quando um número só não basta. Tem `affinity`, `trust`, `respect`, `romance` e `resentment`.
-- **Tempo:** `since` e `until` dizem em que capítulo a relação começa e termina. Uma amizade que vira ódio fica em duas relações, a segunda com `since`.
+- **Direction:**
+  - `"directed": true` means only `from` feels it.
+  - `false` means it is mutual.
+  - In kinship, the line goes from older to younger: `{ "from": "tomas", "to": "ines", "type": "kin", "subtype": "parent" }` means Tomás is Inês's father.
+- **`weight`:** goes from −100 to 100.
+  - ±90: the center of the person's life.
+  - ±60: strong.
+  - ±30: clear, but not decisive.
+  - ±10: slight.
+- **`axes`:** optional, when a single number isn't enough. It has `affinity`, `trust`, `respect`, `romance` and `resentment`.
+- **Time:** `since` and `until` say in which chapter the relation starts and ends. A friendship that turns into hatred becomes two relations, the second with `since`.
 
-## Cenas mestras
+## Master scenes
 
-Uma cena é um trecho contínuo num lugar e num tempo. Muda o lugar ou pula o tempo, é outra cena.
+A scene is a continuous stretch in one place and one time. If the place changes or time jumps, it's another scene.
 
-- `chapter` e `order`: a ordem dentro do capítulo. Opcionalmente, `day` e `time` (HH:MM).
-- `heading`: o cabeçalho de roteiro, como `INT. SALÃO PRINCIPAL - NOITE`.
-- `place`: o id de um lugar.
-- `title`, `summary` (o que acontece) e `outcome` (o que muda depois).
-- `present` (quem está na cena) e `mentioned` (quem é citado).
-- `beats`: uma linha por personagem presente, dizendo o que **aquele personagem** faz ou sente na cena. Juntando os beats de alguém, capítulo a capítulo, sai a jornada daquele personagem.
-- `effects`: mudanças nas relações (`from`, `to`, `delta`). `flags` são marcas livres para o jogo (`"achou_a_carta"`).
-- `status`: `canon`, `optional`, `branch` ou `deleted`. `interactive` vale `true` quando a cena é jogável.
+- `chapter` and `order`: the order within the chapter. Optionally, `day` and `time` (HH:MM).
+- `heading`: the screenplay heading, such as `INT. GREAT HALL - NIGHT`.
+- `place`: the id of a place.
+- `title`, `summary` (what happens) and `outcome` (what changes afterwards).
+- `present` (who is in the scene) and `mentioned` (who is mentioned).
+- `beats`: one line per character present, saying what **that character** does or feels in the scene. Joining someone's beats, chapter by chapter, gives that character's journey.
+- `effects`: changes to relations (`from`, `to`, `delta`). `flags` are free markers for the game (`"found_the_letter"`).
+- `status`: `canon`, `optional`, `branch` or `deleted`. `interactive` is `true` when the scene is playable.
 
-## Diálogos
+## Dialogues
 
-Uma conversa é um grafo de nós; começa em `start`.
+A conversation is a graph of nodes; it starts at `start`.
 
 ```text
-nó: speaker + text
- ├─ next ............... vai direto para outro nó
- ├─ end: true .......... a conversa acaba
- └─ choices[] .......... o jogador escolhe
-      └─ outcomes[] .... resultado good / bad / neutral: uma resposta (text), o próximo nó (next) e uma mudança na relação (delta)
+node: speaker + text
+ ├─ next ............... goes straight to another node
+ ├─ end: true .......... the conversation ends
+ └─ choices[] .......... the player chooses
+      └─ outcomes[] .... good / bad / neutral result: a reply (text), the next node (next) and a change in the relation (delta)
 ```
 
-- **Escolher o resultado é com o motor.** Um jogo pode decidir pelo tom (`tag`) e pelo humor do personagem, outro pode rolar dados ou usar sempre `good`.
-- **Nós alternativos:** um nó com `when` só aparece na condição dita (`"when": "crime"`). Cabe ao motor decidir.
-- **`text` vazio** num nó quer dizer que o personagem não fala nada e as escolhas aparecem direto.
-- **Quem responde:** o `text` de um resultado é falado por quem falou o nó onde está a escolha. Se a resposta for de outra pessoa, o resultado fica com `text` vazio e leva a um nó dessa pessoa. Resultado com `text` vazio passa direto para o `next`.
-- **Adaptar um roteiro:** a primeira escolha de cada nó pode ser a fala original e seguir o roteiro; as outras abrem ramos que terminam ou voltam a uma fala do roteiro.
-- **Placeholders:** textos de jogo podem ter placeholders como `{victim}`. O motor troca, e `ext` diz quais existem.
+- **Picking the result is up to the engine.** One game can decide by the tone (`tag`) and the character's mood, another can roll dice or always use `good`.
+- **Alternative nodes:** a node with `when` only shows under the stated condition (`"when": "crime"`). The engine decides.
+- **Empty `text`** on a node means the character says nothing and the choices show right away.
+- **Who replies:** an outcome's `text` is spoken by whoever spoke the node that holds the choice. If someone else replies, the outcome has an empty `text` and leads to a node of that person. An outcome with empty `text` goes straight to `next`.
+- **Adapting a screenplay:** the first choice of each node can be the original line and follow the screenplay; the others open branches that end or return to a line of the screenplay.
+- **Placeholders:** game text can have placeholders such as `{victim}`. The engine swaps them, and `ext` says which exist.
 
-## Ler em cada motor
+## Reading it in each engine
 
-O mesmo arquivo, sem conversão:
+The same file, with no conversion:
 
-**JavaScript / TypeScript (site, Electron, React Native)**
+**JavaScript / TypeScript (website, Electron, React Native)**
 ```js
-const story = await (await fetch('historia.zbu')).json();
+const story = await (await fetch('story.zbu')).json();
 const byId = new Map(story.characters.map((c) => [c.id, c]));
 const linesOf = (id) => story.relations.filter((r) => r.from === id || r.to === id);
 ```
 
-**Unity (C#)**: as classes espelham o schema; `JsonUtility` funciona porque não há dicionários. Para ler `ext`, use Newtonsoft.
+**Unity (C#)**: the classes mirror the schema; `JsonUtility` works because there are no dictionaries. To read `ext`, use Newtonsoft.
 ```csharp
 [Serializable] public class Story { public string format; public string version; public Meta meta; public Character[] characters; public Relation[] relations; public Scene[] scenes; public Dialogue[] dialogues; }
 [Serializable] public class Character { public string id; public string name; public string[] aliases; public string role; public string[] groups; public string bio; }
 [Serializable] public class Relation { public string from; public string to; public string type; public string subtype; public bool directed; public int weight; }
 var story = JsonUtility.FromJson<Story>(File.ReadAllText(path));
 ```
-A Unity só vira `TextAsset` arquivos de extensão conhecida. Ponha o `.zbu` em `StreamingAssets` e leia com `File.ReadAllText`, ou registre um `ScriptedImporter` para a extensão `zbu`.
+Unity only turns files with known extensions into `TextAsset`. Put the `.zbu` in `StreamingAssets` and read it with `File.ReadAllText`, or register a `ScriptedImporter` for the `zbu` extension.
 
 **Godot (GDScript)**
 ```gdscript
-var story = JSON.parse_string(FileAccess.get_file_as_string("res://historia.zbu"))
+var story = JSON.parse_string(FileAccess.get_file_as_string("res://story.zbu"))
 for c in story.characters: print(c.name)
 ```
-Na exportação do projeto, acrescente `*.zbu` em **Filters to export non-resource files** para o arquivo ir junto.
+In the project export, add `*.zbu` to **Filters to export non-resource files** so the file ships with it.
 
-**Unreal (C++)**: crie `USTRUCT`s com os mesmos nomes de campo e use `FJsonObjectConverter::JsonObjectStringToUStruct`. Arrays de structs funcionam direto.
+**Unreal (C++)**: create `USTRUCT`s with the same field names and use `FJsonObjectConverter::JsonObjectStringToUStruct`. Arrays of structs work directly.
 
-**iOS (Swift)**: `struct Story: Codable { let format: String; let characters: [Character]; let relations: [Relation]? }`, depois `JSONDecoder().decode(Story.self, from: data)`.
+**iOS (Swift)**: `struct Story: Codable { let format: String; let characters: [Character]; let relations: [Relation]? }`, then `JSONDecoder().decode(Story.self, from: data)`.
 
-**Android (Kotlin)**: `@Serializable data class Story(val format: String, val characters: List<Character>, val relations: List<Relation> = emptyList())`, depois `Json { ignoreUnknownKeys = true }.decodeFromString<Story>(text)`.
+**Android (Kotlin)**: `@Serializable data class Story(val format: String, val characters: List<Character>, val relations: List<Relation> = emptyList())`, then `Json { ignoreUnknownKeys = true }.decodeFromString<Story>(text)`.
 
-## Ferramentas
+## Tools
 
-```powershell
-node scripts/validate.mjs historia.zbu
+```sh
+node scripts/validate.mjs story.zbu
 ```
-Confere o schema e as referências: ids repetidos, relação para alguém que não existe, cena num lugar inexistente, diálogo que pula para um nó que não existe. Sai com código 1 se houver erro.
+Checks the schema and the references: repeated ids, a relation to someone who doesn't exist, a scene in a place that doesn't exist, a dialogue that jumps to a node that doesn't exist. Exits with code 1 if there is an error.
 
-```powershell
-node scripts/merge.mjs historia.zbu cap01.json cap02.json --aliases apelidos.json
+```sh
+node scripts/merge.mjs story.zbu ch01.json ch02.json --aliases aliases.json
 ```
-Junta partes extraídas capítulo a capítulo e troca apelidos por um id só.
+Joins parts extracted chapter by chapter and replaces aliases with a single id.
 
-```powershell
-node scripts/split-chapters.mjs livro.txt capitulos/
+```sh
+node scripts/split-chapters.mjs book.txt chapters/
 ```
-Divide o texto do livro em capítulos.
+Splits the book's text into chapters.
